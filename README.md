@@ -11,12 +11,14 @@ Generate weather statistics
 JSON-based local storage
 API key configuration support
 Simple terminal-based interface
+
 Technologies Used 🛠️
 Python
 OpenWeatherMap API
 JSON File Handling
 Statistics Module
 urllib
+
 Project Structure 📁
 weather-data-logger/
 │
@@ -26,6 +28,7 @@ weather-data-logger/
 ├── README.md
 ├── requirements.txt
 └── .gitignore
+
 Installation ⚙️
 1. Clone the Repository
 git clone https://github.com/yourusername/weather-data-logger.git
@@ -60,6 +63,7 @@ Menu Options 📋
 5) List all cities
 6) Set / update API key
 7) Quit
+
 Example Statistics 📊
 Average temperature
 Highest recorded temperature
@@ -67,12 +71,14 @@ Lowest recorded temperature
 Total rainfall
 Average humidity
 Weather condition frequency
+
 Sample Output 💻
 === Pune — 5 day(s) ===
 
 Date         High    Low   Condition           Hum%   Rain
 ------------------------------------------------------------
 2026-05-10   35.0    26.0  clear sky             45    0.0
+
 Future Improvements 🔥
 Weather forecast support
 Graphical dashboard
@@ -84,7 +90,6 @@ GUI using Tkinter or PyQt
 Learning Outcomes 📚
 
 This project demonstrates:
-
 Python file handling
 API integration
 JSON data management
