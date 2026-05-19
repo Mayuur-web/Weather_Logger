@@ -17,11 +17,12 @@ from pathlib import Path
 DATA_FILE = Path(__file__).resolve().parent / "weather_data.json"
 CONFIG_FILE = Path(__file__).resolve().parent / "weather_config.json"
 
-API_KEY = ""
+API_KEY = "30f120c0f78db885fde0d038c6a56bed"
 
 # OpenWeatherMap free-tier endpoint
 OWM_CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather"
 OWM_ONECALL_URL = "https://api.openweathermap.org/data/2.5/onecall"
+OWM_POLLUTION_URL = "https://api.openweathermap.org/data/2.5/air_pollution"
 
 
 # ---------------------------------------------------------------------------
@@ -121,8 +122,15 @@ def fetch_current_weather(city_name: str, api_key: str) -> dict | None:
     weather = data.get("weather", [{}])[0]
     wind = data.get("wind", {})
     rain = data.get("rain", {})
-
-    return {
+    
+    # Fetch AQI data if coordinates available
+    aqi_data = None
+    if "coord" in data:
+        lat, lon = data["coord"].get("lat"), data["coord"].get("lon")
+        if lat is not None and lon is not None:
+            aqi_data = fetch_aqi_data(lat, lon, api_key)
+    
+    record = {
         "date": date.today().isoformat(),
         "temp_high_c": main.get("temp_max", main.get("temp")),
         "temp_low_c": main.get("temp_min", main.get("temp")),
@@ -133,6 +141,70 @@ def fetch_current_weather(city_name: str, api_key: str) -> dict | None:
         "notes": f"Auto-fetched via OWM (feels like {main.get('feels_like', '?')} °C)",
         "source": "api",
     }
+    
+    # Add AQI data if available
+    if aqi_data:
+        record["aqi_index"] = aqi_data.get("aqi_index")
+        record["pm25"] = aqi_data.get("pm25")
+        record["pm10"] = aqi_data.get("pm10")
+    
+    return record
+
+
+def fetch_aqi_data(latitude: float, longitude: float, api_key: str) -> dict | None:
+    """Fetch air quality data from OpenWeatherMap Pollution API.
+    
+    Returns a dict with aqi_index, pm25, pm10, and other pollution metrics.
+    """
+    url = (
+        f"{OWM_POLLUTION_URL}"
+        f"?lat={latitude}"
+        f"&lon={longitude}"
+        f"&appid={api_key}"
+    )
+    try:
+        data = _fetch_json(url)
+    except urllib.error.HTTPError as exc:
+        print(f"  ✗ AQI fetch error {exc.code}: {exc.reason}")
+        return None
+    except Exception as exc:
+        print(f"  ✗ AQI network error: {exc}")
+        return None
+    
+    if not data or "list" not in data or not data["list"]:
+        return None
+    
+    current = data["list"][0]
+    components = current.get("components", {})
+    main = current.get("main", {})
+    
+    aqi_index = main.get("aqi", 0)
+    
+    return {
+        "aqi_index": aqi_index,
+        "pm25": components.get("pm2_5"),
+        "pm10": components.get("pm10"),
+        "no2": components.get("no2"),
+        "o3": components.get("o3"),
+        "so2": components.get("so2"),
+        "co": components.get("co"),
+    }
+
+
+def get_aqi_level(aqi_index: int) -> tuple[str, str]:
+    """Convert AQI index to level and description.
+    
+    Returns tuple of (level, description).
+    AQI Scale: 1=Good, 2=Moderate, 3=Unhealthy for Sensitive, 4=Unhealthy, 5=Very Unhealthy
+    """
+    aqi_levels = {
+        1: ("Good", "Air quality is satisfactory"),
+        2: ("Moderate", "Acceptable, may be concerns for sensitive groups"),
+        3: ("Unhealthy for Sensitive Groups", "Sensitive individuals may experience effects"),
+        4: ("Unhealthy", "General public begins to experience effects"),
+        5: ("Very Unhealthy", "Health warnings for the general public"),
+    }
+    return aqi_levels.get(aqi_index, ("Unknown", "Unable to determine air quality"))
 
 
 # Lazy import urllib.parse (standard lib, always available)
@@ -153,6 +225,9 @@ def add_daily_record(
     humidity_pct: float | None = None,
     rainfall_mm: float = 0.0,
     wind_speed_ms: float | None = None,
+    aqi_index: int | None = None,
+    pm25: float | None = None,
+    pm10: float | None = None,
     notes: str = "",
     source: str = "manual",
 ) -> None:
@@ -164,6 +239,9 @@ def add_daily_record(
         "humidity_pct": None if humidity_pct is None else float(humidity_pct),
         "rainfall_mm": float(rainfall_mm),
         "wind_speed_ms": None if wind_speed_ms is None else float(wind_speed_ms),
+        "aqi_index": None if aqi_index is None else int(aqi_index),
+        "pm25": None if pm25 is None else float(pm25),
+        "pm10": None if pm10 is None else float(pm10),
         "notes": notes.strip(),
         "source": source,
     }

@@ -1,0 +1,82 @@
+{
+  "mumbai": [
+    {
+      "date": "2026-05-19",
+      "temp_high_c": 29.99,
+      "temp_low_c": 29.99,
+      "condition": "haze",
+      "humidity_pct": 74.0,
+      "rainfall_mm": 0.0,
+      "wind_speed_ms": 3.6,
+      "aqi_index": 1,
+      "pm25": 3.15,
+      "pm10": 11.98,
+      "notes": "Auto-fetched via OWM (feels like 36.01 °C)",
+      "source": "api"
+    }
+  ],
+  "delhi": [
+    {
+      "date": "2026-05-19",
+      "temp_high_c": 38.05,
+      "temp_low_c": 38.05,
+      "condition": "clear sky",
+      "humidity_pct": 18.0,
+      "rainfall_mm": 0.0,
+      "wind_speed_ms": 3.6,
+      "aqi_index": 3,
+      "pm25": 26.06,
+      "pm10": 60.49,
+      "notes": "Auto-fetched via OWM (feels like 36.31 °C)",
+      "source": "api"
+    }
+  ],
+  "new york": [
+    {
+      "date": "2026-05-19",
+      "temp_high_c": 35.16,
+      "temp_low_c": 31.19,
+      "condition": "clear sky",
+      "humidity_pct": 50.0,
+      "rainfall_mm": 0.0,
+      "wind_speed_ms": 5.66,
+      "aqi_index": 3,
+      "pm25": 8.46,
+      "pm10": 10.42,
+      "notes": "Auto-fetched via OWM (feels like 35.93 °C)",
+      "source": "api"
+    }
+  ],
+  "tokyo": [
+    {
+      "date": "2026-05-19",
+      "temp_high_c": 22.02,
+      "temp_low_c": 19.88,
+      "condition": "clear sky",
+      "humidity_pct": 78.0,
+      "rainfall_mm": 0.0,
+      "wind_speed_ms": 5.66,
+      "aqi_index": 1,
+      "pm25": 2.33,
+      "pm10": 5.5,
+      "notes": "Auto-fetched via OWM (feels like 21.7 °C)",
+      "source": "api"
+    }
+  ],
+  "pimpri": [
+    {
+      "date": "2026-05-19",
+      "temp_high_c": 29.6,
+      "temp_low_c": 29.6,
+      "condition": "overcast clouds",
+      "humidity_pct": 41.0,
+      "rainfall_mm": 0.0,
+      "wind_speed_ms": 4.85,
+      "aqi_index": 2,
+      "pm25": 4.89,
+      "pm10": 20.58,
+      "notes": "Auto-fetched via OWM (feels like 29.35 °C)",
+      "source": "api"
+    }
+  ]
+}
