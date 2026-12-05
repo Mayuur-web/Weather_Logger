@@ -6,7 +6,6 @@ A modern, interactive weather tracking application with stunning visualizations
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-import plotly.express as px
 from main import (
     load_records,
     save_records,
@@ -19,9 +18,8 @@ from main import (
     city_key,
     get_aqi_level,
 )
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
-import json
 
 # ═══════════════════════════════════════════════════════════════════════
 # PAGE CONFIG & STYLING
@@ -189,7 +187,7 @@ def format_aqi(aqi_index: int | None) -> str:
     """Format AQI display"""
     if aqi_index is None:
         return "N/A"
-    level, desc = get_aqi_level(aqi_index)
+    level, _ = get_aqi_level(aqi_index)
     return f"{level} (AQI: {aqi_index})"
 
 col1, col2, col3 = st.columns([2, 1, 1])
