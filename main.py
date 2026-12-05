@@ -8,8 +8,9 @@ from __future__ import annotations
 import json
 import os
 import statistics
-import urllib.request
 import urllib.error
+import urllib.parse
+import urllib.request
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -17,11 +18,8 @@ from pathlib import Path
 DATA_FILE = Path(__file__).resolve().parent / "weather_data.json"
 CONFIG_FILE = Path(__file__).resolve().parent / "weather_config.json"
 
-API_KEY = "30f120c0f78db885fde0d038c6a56bed"
-
 # OpenWeatherMap free-tier endpoint
 OWM_CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather"
-OWM_ONECALL_URL = "https://api.openweathermap.org/data/2.5/onecall"
 OWM_POLLUTION_URL = "https://api.openweathermap.org/data/2.5/air_pollution"
 
 
@@ -42,9 +40,9 @@ def save_config(cfg: dict) -> None:
 
 
 def get_api_key(cfg: dict) -> str | None:
-    """Return API key — hardcoded constant takes priority, then config file, then env var."""
-    key = API_KEY or cfg.get("api_key") or os.environ.get("OWM_API_KEY", "")
-    return key.strip() if key else None
+    """Return the configured API key, falling back to the environment."""
+    key = cfg.get("api_key") or os.environ.get("OWM_API_KEY", "")
+    return key.strip() or None
 
 
 # ---------------------------------------------------------------------------
@@ -205,10 +203,6 @@ def get_aqi_level(aqi_index: int) -> tuple[str, str]:
         5: ("Very Unhealthy", "Health warnings for the general public"),
     }
     return aqi_levels.get(aqi_index, ("Unknown", "Unable to determine air quality"))
-
-
-# Lazy import urllib.parse (standard lib, always available)
-import urllib.parse  # noqa: E402  (moved to top conceptually)
 
 
 # ---------------------------------------------------------------------------
